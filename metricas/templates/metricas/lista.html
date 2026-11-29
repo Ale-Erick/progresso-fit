@@ -28,14 +28,14 @@
     <div class="col-6 col-lg-3">
         <div class="pf-stat">
             <div class="pf-stat-label">Gordura corporal</div>
-            <div class="pf-stat-value">{{ ultima.percentual_gordura|default_if_none:"-" }} <small>%</small></div>
+            <div class="pf-stat-value">{% if ultima.percentual_gordura is not None %}{{ ultima.percentual_gordura }} <small>%</small>{% else %}-{% endif %}</div>
             <div class="pf-stat-foot">última medição</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="pf-stat">
             <div class="pf-stat-label">Massa magra</div>
-            <div class="pf-stat-value">{{ massa_magra|default_if_none:"-" }} <small>kg</small></div>
+            <div class="pf-stat-value">{% if massa_magra is not None %}{{ massa_magra }} <small>kg</small>{% else %}-{% endif %}</div>
             <div class="pf-stat-foot">calculada pelo % de gordura</div>
         </div>
     </div>
@@ -145,6 +145,8 @@
             },
             options: {
                 maintainAspectRatio: false,
+                // sem animação: o gráfico já aparece pronto (a animação podia travar no meio)
+                animation: false,
                 plugins: { legend: { display: false } },
                 scales: {
                     x: { grid: { color: grade }, ticks: { color: texto } },

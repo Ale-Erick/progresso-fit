@@ -83,9 +83,9 @@
                     <div class="pf-data-item"><span>Medição de</span><strong>{{ ultima.data|date:"d/m/Y" }}</strong></div>
                     <div class="pf-data-item"><span>Peso</span><strong>{{ ultima.peso }} kg</strong></div>
                     <div class="pf-data-item"><span>Altura</span><strong>{{ ultima.altura }} m</strong></div>
-                    <div class="pf-data-item"><span>Gordura corporal</span><strong>{{ ultima.percentual_gordura|default_if_none:"-" }} %</strong></div>
+                    <div class="pf-data-item"><span>Gordura corporal</span><strong>{% if ultima.percentual_gordura is not None %}{{ ultima.percentual_gordura }} %{% else %}-{% endif %}</strong></div>
                     <div class="pf-data-item"><span>Gordura visceral</span><strong>{{ ultima.gordura_visceral|default_if_none:"-" }}</strong></div>
-                    <div class="pf-data-item"><span>Metabolismo basal</span><strong>{{ ultima.metabolismo_basal|default_if_none:"-" }} kcal</strong></div>
+                    <div class="pf-data-item"><span>Metabolismo basal</span><strong>{% if ultima.metabolismo_basal is not None %}{{ ultima.metabolismo_basal }} kcal{% else %}-{% endif %}</strong></div>
                     <div class="pf-data-item"><span>Nível do aluno</span><strong>{{ plano.user.perfil.nivel_conhecimento|default:"-" }}</strong></div>
                 </div>
             {% else %}

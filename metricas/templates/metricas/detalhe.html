@@ -51,7 +51,7 @@
     <div class="col-6 col-lg-3">
         <div class="pf-stat">
             <div class="pf-stat-label">Gordura corporal</div>
-            <div class="pf-stat-value">{{ metrica.percentual_gordura|default_if_none:"-" }} <small>%</small></div>
+            <div class="pf-stat-value">{% if metrica.percentual_gordura is not None %}{{ metrica.percentual_gordura }} <small>%</small>{% else %}-{% endif %}</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
@@ -83,7 +83,7 @@
         <div class="pf-card h-100">
             <h2 class="pf-card-title">Metabolismo</h2>
             <div class="pf-data-list">
-                <div class="pf-data-item"><span>Metabolismo basal</span><strong>{{ metrica.metabolismo_basal|default_if_none:"-" }} kcal</strong></div>
+                <div class="pf-data-item"><span>Metabolismo basal</span><strong>{% if metrica.metabolismo_basal is not None %}{{ metrica.metabolismo_basal }} kcal{% else %}-{% endif %}</strong></div>
                 <div class="pf-data-item"><span>Registrado em</span><strong>{{ metrica.created_at|date:"d/m/Y H:i" }}</strong></div>
             </div>
         </div>
