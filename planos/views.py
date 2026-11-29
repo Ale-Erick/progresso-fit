@@ -3,18 +3,9 @@ from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from contas.models import Especialista
 from contas.permissoes import aluno_required, especialista_verificado_required
 from metricas.models import MetricaCorporal
 from . import forms, models
-
-
-OBJETIVOS = [
-    "Emagrecimento",
-    "Ganho de massa muscular",
-    "Manutenção do peso",
-    "Desempenho esportivo",
-]
 
 
 @aluno_required
@@ -69,14 +60,21 @@ def treino_excluir_view(request, treino_id):
     messages.success(request, f"Treino \"{treino.titulo}\" excluído.")
     return redirect("planos:treinos")
 
+def tela_nutricao(request, form, abrir_modal=False):
+    """Monta a tela de nutrição. É usada pela listagem e pelo pedido com erro (reabre o modal)."""
+    contexto = {
+        # RN008: o aluno só vê os próprios planos alimentares
+        "planos": models.PlanoAlimentar.objects.filter(user=request.user).select_related("especialista__user__perfil").order_by("-created_at"),
+        "form": form,
+        # o select do form já traz só especialistas verificados (RN007)
+        "tem_especialistas": form.fields["especialista"].queryset.exists(),
+        "abrir_modal": abrir_modal,
+    }
+    return render(request, "planos/nutricao.html", contexto)
+
 @aluno_required
 def nutricao_view(request):
-    # RN008: o aluno só vê os próprios planos alimentares
-    planos = models.PlanoAlimentar.objects.filter(user=request.user).order_by("-created_at")
-    # só especialistas verificados podem revisar planos (RN007)
-    especialistas = Especialista.objects.filter(status_verificacao="Verificado").select_related("user__perfil")
-    contexto = {"planos": planos, "especialistas": especialistas, "objetivos": OBJETIVOS}
-    return render(request, "planos/nutricao.html", contexto)
+    return tela_nutricao(request, forms.SolicitarPlanoForm())
 
 @aluno_required
 @require_POST
@@ -84,20 +82,20 @@ def solicitar_plano_view(request):
     # UC09: o aluno solicita um plano, que fica pendente até a revisão (RN006)
     ultima = MetricaCorporal.objects.filter(user=request.user).order_by("-data", "-created_at").first()
     if ultima is None:
+        # UC09, exceção 2a: sem medição não há dados para montar a proposta
         messages.error(request, "Registre uma medição corporal antes de solicitar um plano alimentar.")
         return redirect("planos:nutricao")
 
-    objetivo = request.POST.get("objetivo", "")
-    especialista_id = request.POST.get("especialista", "")
-    especialista = None
-    if especialista_id.isdigit():
-        especialista = Especialista.objects.filter(id=especialista_id, status_verificacao="Verificado").first()
-    if objetivo not in OBJETIVOS or especialista is None:
-        messages.error(request, "Escolha um objetivo e um especialista verificado.")
-        return redirect("planos:nutricao")
+    form = forms.SolicitarPlanoForm(request.POST)
+    if not form.is_valid():
+        # mostra a tela de novo com o modal aberto, os erros e o que o aluno já tinha escolhido
+        messages.error(request, "Não foi possível enviar o pedido. Verifique os campos destacados.")
+        return tela_nutricao(request, form, abrir_modal=True)
 
-    refeicoes = request.POST.get("refeicoes", "")
-    restricoes = request.POST.get("restricoes", "").strip()
+    objetivo = form.cleaned_data["objetivo"]
+    especialista = form.cleaned_data["especialista"]  # já é o objeto Especialista
+    refeicoes = form.cleaned_data["refeicoes"]
+    restricoes = form.cleaned_data["restricoes"].strip()
 
     # proposta simulada da IA (a integração com a API fica para o RF010)
     linhas = [
@@ -118,6 +116,22 @@ def solicitar_plano_view(request):
         descricao="\n".join(linhas),
     )
     messages.success(request, f"Plano enviado para revisão de {especialista.nome}. Ele aparecerá aqui como pendente até ser aprovado.")
+    return redirect("planos:nutricao")
+
+@aluno_required
+@require_POST
+def cancelar_plano_view(request, plano_id):
+    # o aluno pode cancelar um pedido pendente ou apagar um plano rejeitado (só os dele: RN008)
+    plano = get_object_or_404(models.PlanoAlimentar, id=plano_id, user=request.user)
+    if plano.status not in ("Pendente", "Rejeitado"):
+        messages.warning(request, "Planos aprovados ou ajustados não podem ser removidos.")
+        return redirect("planos:nutricao")
+    if plano.status == "Pendente":
+        mensagem = "Pedido de plano cancelado."
+    else:
+        mensagem = "Plano rejeitado removido da sua lista."
+    plano.delete()
+    messages.success(request, mensagem)
     return redirect("planos:nutricao")
 
 # filtros do painel: (valor do ?status=, texto da aba)

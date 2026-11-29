@@ -1,5 +1,7 @@
 from django import forms
 
+from contas.models import Especialista
+
 from .models import Treino
 
 
@@ -42,3 +44,38 @@ class RevisaoForm(forms.Form):
         if dados.get("decisao") == "Ajustado" and not dados.get("descricao_ajustada", "").strip():
             self.add_error("descricao_ajustada", "Descreva o plano ajustado que o aluno vai receber.")
         return dados
+
+
+# objetivos que o aluno pode escolher ao pedir um plano alimentar
+OBJETIVOS = (
+    ("Emagrecimento", "Emagrecimento"),
+    ("Ganho de massa muscular", "Ganho de massa muscular"),
+    ("Manutenção do peso", "Manutenção do peso"),
+    ("Desempenho esportivo", "Desempenho esportivo"),
+)
+
+REFEICOES = (
+    ("", "Sem preferência"),
+    ("3", "3 refeições"),
+    ("4", "4 refeições"),
+    ("5", "5 refeições"),
+    ("6", "6 refeições"),
+)
+
+
+class SolicitarPlanoForm(forms.Form):
+    """Pedido de plano alimentar do aluno (UC09 / RF010).
+    É um forms.Form porque o aluno não preenche o plano: a proposta é montada na view."""
+
+    objetivo = forms.ChoiceField(choices=OBJETIVOS, error_messages={"required": "Selecione um objetivo."})
+    # ModelChoiceField: as opções vêm do banco. O queryset só tem especialistas verificados (RN007),
+    # então o form recusa sozinho qualquer especialista pendente ou rejeitado.
+    especialista = forms.ModelChoiceField(
+        queryset=Especialista.objects.filter(status_verificacao="Verificado").select_related("user__perfil"),
+        error_messages={
+            "required": "Selecione o especialista que vai revisar o plano.",
+            "invalid_choice": "Escolha um especialista verificado.",
+        },
+    )
+    refeicoes = forms.ChoiceField(choices=REFEICOES, required=False)
+    restricoes = forms.CharField(required=False, max_length=300)
