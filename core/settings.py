@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -19,13 +20,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-j-q-w66-urnn^)wm1_o5vg+9v4yxq34-d0q02rl#b57%7n^o^p'
+# RNF004: credenciais sensíveis vêm de variáveis de ambiente, nunca do código versionado.
+# os.environ.get("NOME", padrão): usa a variável se ela existir; senão, usa o valor padrão.
+# O padrão abaixo serve só para desenvolvimento (por isso começa com "django-insecure").
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-j-q-w66-urnn^)wm1_o5vg+9v4yxq34-d0q02rl#b57%7n^o^p',
+)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# DEBUG ligado por padrão (desenvolvimento). Para testar as páginas de erro do tema,
+# rode com a variável DJANGO_DEBUG=False (veja o README).
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 
 # Application definition
