@@ -132,3 +132,13 @@ class DetalheExcluirTest(MetricasTestBase):
         metrica = criar_medicao(self.outro, date(2026, 11, 1))
         self.assertEqual(self.client.post(reverse("metricas:excluir", args=[metrica.id])).status_code, 404)
         self.assertTrue(MetricaCorporal.objects.exists())
+
+
+class UnidadesTest(MetricasTestBase):
+    """Revisão final (#45): campo opcional vazio mostra só "-", sem a unidade."""
+
+    def test_metabolismo_vazio_nao_mostra_kcal(self):
+        metrica = criar_medicao(self.aluno, date(2026, 11, 1))
+        resposta = self.client.get(reverse("metricas:detalhe", args=[metrica.id]))
+        self.assertNotContains(resposta, "- kcal")
+        self.assertNotContains(resposta, "- <small>%</small>")
