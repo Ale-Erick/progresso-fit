@@ -73,8 +73,12 @@ def confirmar_email_view(request):
     if request.method == "POST":
         form = forms.ReenviarConfirmacaoForm(request.POST)
         if form.is_valid():
-            # só reenvia para contas que ainda não foram ativadas
-            user = User.objects.filter(email__iexact=form.cleaned_data["email"], is_active=False).first()
+            # só reenvia para contas que aguardam a primeira confirmação: inativas e que nunca entraram.
+            # Uma conta desativada pelo administrador já entrou alguma vez (last_login preenchido),
+            # então ela não consegue se reativar sozinha por aqui.
+            user = User.objects.filter(
+                email__iexact=form.cleaned_data["email"], is_active=False, last_login__isnull=True
+            ).first()
             if user is not None:
                 enviar_email_confirmacao(request, user)
             # mesma resposta tendo ou não conta: assim ninguém descobre quais e-mails estão cadastrados

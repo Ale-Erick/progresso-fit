@@ -208,3 +208,19 @@ class RecuperarSenhaTest(TestCase):
         resposta = self.client.get(reverse("redefinir_senha", args=["MQ", "token-errado"]), follow=True)
         self.assertFalse(resposta.context["validlink"])
         self.assertContains(resposta, "Link inválido ou expirado")
+
+
+class RevisaoFinalContasTest(TestCase):
+    """Ajustes da revisão final (#45)."""
+
+    def test_conta_desativada_pelo_admin_nao_recebe_link_de_ativacao(self):
+        # a conta já entrou alguma vez (last_login preenchido) e depois foi desativada pelo admin
+        user = User.objects.create_user(username="banido@exemplo.com", email="banido@exemplo.com", password="TreinoForte2026")
+        self.client.login(username="banido@exemplo.com", password="TreinoForte2026")
+        self.client.logout()
+        user.refresh_from_db()  # recarrega do banco: agora com o last_login gravado pelo login
+        user.is_active = False
+        user.save()
+        resposta = self.client.post(reverse("contas:confirmar_email"), {"email": "banido@exemplo.com"}, follow=True)
+        self.assertContains(resposta, "Se houver uma conta aguardando confirmação")  # mesma resposta de sempre
+        self.assertEqual(len(mail.outbox), 0)  # mas nenhum link é enviado
