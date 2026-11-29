@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Página não encontrada - ProgressoFit{% endblock %}
+{% block content %}
+{# O Django usa este template sozinho quando a página não existe (com DEBUG = False). #}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="pf-card p-4 p-md-5 text-center">
+            <span class="pf-icon-box mx-auto mb-3"><i class="bi bi-signpost-split"></i></span>
+            <p class="text-secondary mb-1">Erro 404</p>
+            <h1 class="h3 fw-bold">Página não encontrada</h1>
+            <p class="text-secondary">O endereço que você abriu não existe ou o conteúdo não está disponível para a sua conta.</p>
+            <div class="d-grid d-sm-flex justify-content-sm-center gap-2 mt-4">
+                <a href="{% url 'contas:home' %}" class="btn btn-success px-4">Voltar para o início</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

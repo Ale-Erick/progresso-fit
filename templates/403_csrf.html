@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Página expirada - ProgressoFit{% endblock %}
+{% block header %}{% include 'includes/header_simples.html' %}{% endblock %}
+{% block content %}
+{# O Django usa este template sozinho quando a verificação CSRF falha (até com DEBUG = True). #}
+{# Acontece, por exemplo, quando o usuário entra ou sai da conta em outra aba e depois envia um formulário antigo. #}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="pf-card p-4 p-md-5 text-center">
+            <span class="pf-icon-box mx-auto mb-3"><i class="bi bi-shield-exclamation"></i></span>
+            <p class="text-secondary mb-1">Erro 403</p>
+            <h1 class="h3 fw-bold">A página expirou</h1>
+            <p class="text-secondary">Sua sessão mudou desde que esta página foi aberta (por exemplo, você entrou ou saiu da conta em outra aba). Por segurança, o formulário não foi enviado.</p>
+            <p class="text-secondary small">Volte, recarregue a página e tente de novo.</p>
+            <div class="d-grid d-sm-flex justify-content-sm-center gap-2 mt-4">
+                <a href="{% url 'contas:home' %}" class="btn btn-success px-4">Ir para o início</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
