@@ -29,6 +29,11 @@ class MetricaForm(forms.ModelForm):
         # todos os campos do model, menos o usuário: ele vem do login, não do formulário
         exclude = ["user"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # no model o campo aceita vazio (medições antigas), mas no formulário é obrigatório
+        self.fields["nivel_conhecimento"].required = True
+
     def clean_data(self):
         data = self.cleaned_data["data"]
         if data > timezone.localdate():
