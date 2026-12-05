@@ -1,0 +1,12 @@
+{% autoescape off %}Olá, {{ especialista.nome }}!
+
+{% if especialista.status_verificacao == "Verificado" %}Seu cadastro de especialista foi VERIFICADO pelo administrador.
+O painel de validações já está liberado: entre no ProgressoFit
+para revisar os planos alimentares enviados para você.{% else %}Seu cadastro de especialista foi REJEITADO pelo administrador.
+Confira seus dados e envie um novo documento na tela
+"Verificação" do ProgressoFit.{% endif %}
+
+Registro profissional: {{ especialista.registro_profissional }}
+
+Equipe ProgressoFit
+{% endautoescape %}
