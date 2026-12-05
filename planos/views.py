@@ -8,6 +8,38 @@ from metricas.models import MetricaCorporal
 from . import forms, models
 
 
+# RF009 / RN005: fichas sugeridas para cada nível de conhecimento corporal.
+# A "IA" é simulada (como a proposta do plano alimentar): o sistema escolhe a ficha pelo nível.
+# Cada linha segue o formato "Exercício 4x10", que o Treino.exercicios() já sabe ler.
+SUGESTOES_POR_NIVEL = {
+    "Iniciante": [
+        "Agachamento livre 3x12",
+        "Supino com halteres 3x12",
+        "Puxada frontal 3x12",
+        "Elevação lateral 3x12",
+        "Prancha abdominal 3x30",
+    ],
+    "Intermediário": [
+        "Agachamento livre 4x10",
+        "Supino reto 4x10",
+        "Remada curvada 4x10",
+        "Desenvolvimento com halteres 4x10",
+        "Stiff 3x12",
+        "Rosca direta 3x12",
+        "Tríceps corda 3x12",
+    ],
+    "Avançado": [
+        "Agachamento livre 5x6",
+        "Supino reto 5x6",
+        "Levantamento terra 4x6",
+        "Barra fixa 4x8",
+        "Desenvolvimento militar 4x8",
+        "Leg press 4x10",
+        "Remada unilateral 4x10",
+        "Abdominal infra 4x15",
+    ],
+}
+
 @aluno_required
 def treinos_view(request):
     # RN008: o aluno só vê as próprias fichas de treino
@@ -50,6 +82,30 @@ def treino_editar_view(request, treino_id):
 
     # o mesmo template do criar; com "treino" no contexto ele mostra "Editar" e o botão de excluir
     return render(request, "planos/treino_form.html", {"form": form, "treino": treino})
+
+@aluno_required
+@require_POST
+def gerar_treino_view(request):
+    # UC08: gera uma ficha de treino adequada ao nível (RN005) e às métricas mais recentes (RF009)
+    ultima = MetricaCorporal.objects.filter(user=request.user).order_by("-data", "-created_at").first()
+    if ultima is None:
+        # UC08, exceção 2a: sem métricas, o aluno é levado a registrar uma medição
+        messages.warning(request, "Registre uma medição antes de gerar um treino sugerido.")
+        return redirect("metricas:registrar")
+
+    nivel = request.user.perfil.nivel_conhecimento
+    exercicios = list(SUGESTOES_POR_NIVEL[nivel])  # list(...) copia, para não alterar o dicionário
+    # métricas recentes: com gordura corporal alta, a ficha ganha um aeróbico no fim
+    if ultima.percentual_gordura is not None and ultima.percentual_gordura >= 25:
+        exercicios.append("Bicicleta ergométrica 1x20")
+
+    models.Treino.objects.create(
+        user=request.user,
+        titulo=f"Treino sugerido - {nivel} (medição de {ultima.data:%d/%m/%Y})",
+        descricao="\n".join(exercicios),
+    )
+    messages.success(request, f"Treino sugerido criado para o nível {nivel}. Você pode editá-lo como quiser.")
+    return redirect("planos:treinos")
 
 @aluno_required
 @require_POST
