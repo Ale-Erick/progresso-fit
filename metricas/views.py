@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db import transaction
 from django.core.paginator import Paginator
 from django.forms import model_to_dict
 from django.shortcuts import render, get_object_or_404, redirect
@@ -46,7 +47,13 @@ def registrar_view(request):
             # commit=False: monta o objeto sem salvar, para preencher o usuário antes
             metrica = form.save(commit=False)
             metrica.user = request.user
-            metrica.save()
+            # RF007 / UC07: o nível escolhido fica na medição e passa a ser o nível atual do perfil.
+            # atomic: grava a medição e o perfil juntos (se um falhar, nenhum é salvo)
+            with transaction.atomic():
+                metrica.save()
+                perfil = request.user.perfil
+                perfil.nivel_conhecimento = metrica.nivel_conhecimento
+                perfil.save()
             messages.success(request, "Medição registrada com sucesso!")
             return redirect("metricas:evolucao")
         else:
@@ -60,6 +67,10 @@ def registrar_view(request):
             inicial = model_to_dict(ultima, exclude=["id", "user", "data"])
         # data de hoje no formato do <input type="date"> (AAAA-MM-DD)
         inicial["data"] = timezone.localdate().isoformat()
+        # o nível já vem marcado com o nível atual do perfil
+        perfil = getattr(request.user, "perfil", None)
+        if perfil:
+            inicial["nivel_conhecimento"] = perfil.nivel_conhecimento
         form = forms.MetricaForm(initial=inicial)
 
     # cada circunferência vira o campo do form (form[campo]), para o template mostrar valor e erros

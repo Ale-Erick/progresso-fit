@@ -53,6 +53,18 @@
                 </div>
             </div>
 
+            {# RF007 / UC07: o nível fica guardado nesta medição e atualiza o perfil #}
+            <div class="mb-3">
+                <label for="id_nivel_conhecimento" class="form-label">Nível de conhecimento corporal</label>
+                <div class="form-text">Grau de controle consciente que você tem sobre cada movimento e músculo. Fica registrado nesta medição.</div>
+                <select id="id_nivel_conhecimento" name="nivel_conhecimento" class="form-select {% if form.nivel_conhecimento.errors %}is-invalid{% endif %}" required>
+                    {% for valor, rotulo in form.fields.nivel_conhecimento.choices %}
+                        {% if valor %}<option value="{{ valor }}" {% if form.nivel_conhecimento.value == valor %}selected{% endif %}>{{ rotulo }}</option>{% endif %}
+                    {% endfor %}
+                </select>
+                <div class="invalid-feedback">{{ form.nivel_conhecimento.errors.0|default:"Selecione o seu nível." }}</div>
+            </div>
+
             <h2 class="h6 fw-semibold text-secondary text-uppercase mt-4 mb-3">Composição corporal <span class="fw-normal text-lowercase">(opcional)</span></h2>
             <div class="row">
                 <div class="col-sm-4 mb-3">
