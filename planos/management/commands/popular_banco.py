@@ -94,7 +94,10 @@ class Command(BaseCommand):
             MetricaCorporal.objects.get_or_create(
                 user=aluna,
                 data=hoje - timedelta(days=dias),
-                defaults={"peso": peso, "altura": 1.66, "percentual_gordura": gordura, "cintura": cintura},
+                defaults={
+                    "peso": peso, "altura": 1.66, "percentual_gordura": gordura, "cintura": cintura,
+                    "nivel_conhecimento": "Intermediário",
+                },
             )
 
         for titulo, descricao in TREINOS:

@@ -64,6 +64,7 @@
                     <th>Peso (kg)</th>
                     <th>Altura (m)</th>
                     <th>Gordura (%)</th>
+                    <th>Nível</th>
                     <th class="text-end">Ações</th>
                 </tr>
             </thead>
@@ -75,6 +76,7 @@
                     <td>{{ metrica.peso }}</td>
                     <td>{{ metrica.altura }}</td>
                     <td>{{ metrica.percentual_gordura|default_if_none:"-" }}</td>
+                    <td>{{ metrica.nivel_conhecimento|default:"-" }}</td>
                     <td class="text-end"><a href="{% url 'metricas:detalhe' metrica.id %}" class="btn btn-sm btn-ghost">Detalhes</a></td>
                 </tr>
             {% endfor %}

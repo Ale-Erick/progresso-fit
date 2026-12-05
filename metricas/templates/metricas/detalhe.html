@@ -81,9 +81,10 @@
 <div class="row g-4">
     <div class="col-md-6 col-lg-4">
         <div class="pf-card h-100">
-            <h2 class="pf-card-title">Metabolismo</h2>
+            <h2 class="pf-card-title">Outros dados</h2>
             <div class="pf-data-list">
                 <div class="pf-data-item"><span>Metabolismo basal</span><strong>{% if metrica.metabolismo_basal is not None %}{{ metrica.metabolismo_basal }} kcal{% else %}-{% endif %}</strong></div>
+                <div class="pf-data-item"><span>Nível no dia</span><strong>{{ metrica.nivel_conhecimento|default:"-" }}</strong></div>
                 <div class="pf-data-item"><span>Registrado em</span><strong>{{ metrica.created_at|date:"d/m/Y H:i" }}</strong></div>
             </div>
         </div>
