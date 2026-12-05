@@ -50,20 +50,28 @@
                 <div class="row">
                     <div class="col-sm-6 mb-3">
                         <label for="id_password1" class="form-label">Senha</label>
-                        <input type="password" id="id_password1" name="password1" class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
-                               placeholder="Crie uma senha forte" minlength="8" pattern=".*\D.*" autocomplete="new-password" required>
-                        <div class="invalid-feedback">{{ form.password1.errors.0|default:"A senha não atende aos requisitos abaixo." }}</div>
+                        <div class="input-group has-validation">
+                            <input type="password" id="id_password1" name="password1" class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
+                                   placeholder="Crie uma senha forte" minlength="8" pattern=".*\D.*" autocomplete="new-password" required>
+                            {# "olhinho": mostra ou esconde a senha (função alternarSenha do main.js) #}
+                            <button type="button" class="btn btn-ghost" data-olhinho="id_password1" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye"></i></button>
+                            <div class="invalid-feedback">{{ form.password1.errors.0|default:"A senha não atende aos requisitos abaixo." }}</div>
+                        </div>
                     </div>
                     <div class="col-sm-6 mb-3">
                         <label for="id_password2" class="form-label">Confirmar senha</label>
-                        <input type="password" id="id_password2" name="password2" class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
-                               placeholder="Repita a senha" data-confirma="id_password1" autocomplete="new-password" required>
-                        <div class="invalid-feedback">
-                            {% if form.password2.errors %}
-                                {% for erro in form.password2.errors %}<div>{{ erro }}</div>{% endfor %}
-                            {% else %}
-                                As senhas não coincidem.
-                            {% endif %}
+                        <div class="input-group has-validation">
+                            <input type="password" id="id_password2" name="password2" class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
+                                   placeholder="Repita a senha" data-confirma="id_password1" autocomplete="new-password" required>
+                            {# "olhinho": mostra ou esconde a senha (função alternarSenha do main.js) #}
+                            <button type="button" class="btn btn-ghost" data-olhinho="id_password2" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye"></i></button>
+                            <div class="invalid-feedback">
+                                {% if form.password2.errors %}
+                                    {% for erro in form.password2.errors %}<div>{{ erro }}</div>{% endfor %}
+                                {% else %}
+                                    As senhas não coincidem.
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
                 </div>
