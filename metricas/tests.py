@@ -32,6 +32,7 @@ class RegistrarTest(MetricasTestBase):
     def test_post_valido_salva_para_o_usuario_logado(self):
         resposta = self.client.post(reverse("metricas:registrar"), {
             "data": timezone.localdate().isoformat(), "peso": "72.5", "altura": "1.80", "percentual_gordura": "16.3", "cintura": "82",
+            "nivel_conhecimento": "Iniciante",  # obrigatório desde a #64 (RF007)
         })
         self.assertRedirects(resposta, reverse("metricas:evolucao"))
         metrica = MetricaCorporal.objects.get()
