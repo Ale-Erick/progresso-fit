@@ -7,10 +7,12 @@ O objetivo principal é substituir o acompanhamento informal e descentralizado p
 
 ---
 
-## 2. Perfis de Utilizador
-* **Aluno (Praticante):** Regista medições corporais (peso, altura, % de gordura, circunferências), visualiza gráficos e tabelas de evolução, e acede aos seus planos de treino e nutrição.
-* **Especialista (Nutricionista / Educador Físico):** Submete os seus dados de registo profissional para validação e acompanha os planos atribuídos aos seus respetivos alunos.
-* **Administrador:** Gere utilizadores, concede permissões e aprova o estado de verificação dos especialistas através do painel de administração (`/admin`) do Django.
+## 2. Perfis de Usuário
+O tipo de conta (Aluno ou Especialista) é escolhido no cadastro, e cada perfil vê só o que está no diagrama de casos de uso do PDS.
+
+* **Aluno (Praticante):** registra medições corporais (peso, altura, % de gordura e circunferências), acompanha a evolução em gráfico e histórico, monta suas fichas de treino e solicita planos alimentares, que só aparecem depois de aprovados por um especialista verificado.
+* **Especialista (Nutricionista, Educador Físico ou Médico do Esporte):** envia o registro profissional e o documento para verificação. Depois de verificado pelo administrador, revisa (aprova, ajusta ou rejeita) os planos alimentares que os alunos enviam para ele.
+* **Administrador:** usa o painel do Django (`/admin`) para analisar o documento dos especialistas e mudar o status para Verificado ou Rejeitado.
 
 ---
 
@@ -21,13 +23,17 @@ O objetivo principal é substituir o acompanhamento informal e descentralizado p
 ---
 
 ## 4. Mapeamento das Telas Principais
-1. **Página Inicial (`home.html`):** Apresentação do sistema, vantagens e acesso rápido para registo/login.
-2. **Entrar / Registar (`login.html` / `cadastro.html`):** Formulários de autenticação de conta e criação de novo perfil.
-3. **Perfil e Edição (`perfil.html` / `perfil_editar.html`):** Visualização e alteração de dados pessoais e nível de experiência física.
-4. **Registar Métrica (`registrar.html`):** Formulário para inserção de dados antropométricos (peso, altura, circunferências).
-5. **Evolução Corporal (`lista.html` / `detalhe.html`):** Histórico estruturado de medições com detalhes das métricas registadas.
-6. **Planos de Treino e Nutrição (`treinos.html` / `nutricao.html`):** Listagem e consulta das fichas de treino e orientação alimentar.
-7. **Painel do Especialista (`validacoes.html` / `verificacao.html`):** Área de envio de credenciais e gestão de planos pendentes.
+1. **Entrar, Criar conta e Recuperar senha (`registration/login.html`, `cadastro.html`, `confirmar_email.html`, `registration/password_reset_*.html`):** telas de acesso, com cabeçalho simples e o botão "olhinho" nos campos de senha. Sem login, qualquer endereço leva para a tela de Entrar.
+2. **Início (`home.html` / `home_especialista.html`):** o aluno vê os atalhos para medições, treinos e nutrição; o especialista vê a situação da verificação e quantos planos estão esperando revisão.
+3. **Perfil e Edição (`perfil.html` / `perfil_editar.html` / `registration/password_change_*.html`):** dados reais do usuário, foto de perfil, nível de conhecimento corporal (aluno), alterar senha e exclusão da conta.
+   **Perfil de outro usuário (`perfil_publico.html`):** só leitura; abre para perfis públicos ou para o especialista que revisa um plano do aluno.
+4. **Registrar Medição (`registrar.html`):** formulário que já vem preenchido com a última medição e com o nível de conhecimento atual, que fica registrado na medição.
+5. **Evolução Corporal (`lista.html` / `detalhe.html`):** indicadores, gráfico, histórico paginado e detalhe da medição, com opção de excluir.
+6. **Treinos (`treinos.html` / `treino_form.html`):** fichas de treino do aluno, com criar, editar e excluir, e o botão "Gerar treino sugerido" (ficha escolhida pelo nível e pelas métricas).
+7. **Nutrição (`nutricao.html`):** pedido de plano alimentar e lista dos planos, com a observação do especialista nos aprovados.
+8. **Verificação (`verificacao.html`):** envio do registro profissional e do documento, com a situação do pedido.
+9. **Painel de validações e Revisão (`validacoes.html` / `revisar.html`):** só para especialista verificado; planos filtrados por status e decisão de aprovar, ajustar ou rejeitar.
+10. **Páginas de erro (`404.html`, `403_csrf.html`, `500.html`):** mensagens no visual do sistema em vez das páginas padrão do Django.
 
 ---
 

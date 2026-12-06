@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -19,13 +20,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-j-q-w66-urnn^)wm1_o5vg+9v4yxq34-d0q02rl#b57%7n^o^p'
+# RNF004: credenciais sensíveis vêm de variáveis de ambiente, nunca do código versionado.
+# os.environ.get("NOME", padrão): usa a variável se ela existir; senão, usa o valor padrão.
+# O padrão abaixo serve só para desenvolvimento (por isso começa com "django-insecure").
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-j-q-w66-urnn^)wm1_o5vg+9v4yxq34-d0q02rl#b57%7n^o^p',
+)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# DEBUG ligado por padrão (desenvolvimento). Para testar as páginas de erro do tema,
+# rode com a variável DJANGO_DEBUG=False (veja o README).
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 
 # Application definition
@@ -133,3 +140,44 @@ MAILERS = {
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",]
+
+
+# Arquivos enviados pelos usuários (foto de perfil e documento do especialista)
+# https://docs.djangoproject.com/en/6.1/topics/files/
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# Autenticação
+# https://docs.djangoproject.com/en/6.1/ref/settings/#login-url
+# Para onde o @login_required manda quem não está logado
+# ("login" é o nome da rota que vem de django.contrib.auth.urls)
+LOGIN_URL = 'login'
+# Depois de entrar, o usuário vai para o perfil (UC02, passo 5)
+LOGIN_REDIRECT_URL = 'contas:perfil'
+# Depois de sair, volta para a tela de login
+LOGOUT_REDIRECT_URL = 'login'
+
+# Backends testados no login, em ordem:
+# 1) EmailBackend: entra com e-mail e senha (tela de login do sistema)
+# 2) ModelBackend: o padrão do Django, entra com username (usado no /admin)
+AUTHENTICATION_BACKENDS = [
+    'contas.backends.EmailBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+
+# Mensagens (django.contrib.messages)
+# Troca o nome da tag "error" por "danger", o nome que o Bootstrap usa
+from django.contrib.messages import constants as messages
+
+MESSAGE_TAGS = {
+    messages.DEBUG: 'secondary',
+    messages.INFO: 'info',
+    messages.SUCCESS: 'success',
+    messages.WARNING: 'warning',
+    messages.ERROR: 'danger',
+}
+
+# Remetente dos e-mails do sistema (confirmação de conta e recuperação de senha)
+DEFAULT_FROM_EMAIL = 'ProgressoFit <nao-responda@progressofit.local>'

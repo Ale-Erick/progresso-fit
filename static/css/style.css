@@ -229,10 +229,32 @@ a { text-decoration: none; }
 .pf-alert-sucesso { background: var(--pf-green-soft); border-color: rgba(34, 197, 94, .35); color: #86efac; }
 .pf-alert-info { background: rgba(96, 165, 250, .1); border-color: rgba(96, 165, 250, .35); color: #93c5fd; }
 .pf-alert-erro { background: rgba(239, 68, 68, .1); border-color: rgba(239, 68, 68, .35); color: #fca5a5; }
+.pf-alert-aviso { background: rgba(245, 158, 11, .1); border-color: rgba(245, 158, 11, .35); color: #fcd34d; }
 
 /* Modais no tema escuro */
 .modal-content { background: var(--pf-surface); border: 1px solid var(--pf-border); border-radius: 16px; color: var(--pf-text); }
 .modal-header, .modal-footer { border-color: var(--pf-border); }
+
+/* Abas de filtro do painel de validações */
+.pf-filtros .nav-link { color: var(--pf-muted); border: 1px solid var(--pf-border); border-radius: 999px; padding: .3rem .9rem; font-size: .875rem; }
+.pf-filtros .nav-link:hover { color: var(--pf-green); border-color: var(--pf-green); }
+.pf-filtros .nav-link.active { background: var(--pf-green-soft); color: var(--pf-green); border-color: var(--pf-green); }
+
+/* Paginação (histórico de medições) nas cores do tema */
+.pagination {
+    --bs-pagination-bg: var(--pf-surface-2);
+    --bs-pagination-border-color: var(--pf-border);
+    --bs-pagination-color: var(--pf-text);
+    --bs-pagination-hover-bg: var(--pf-green-soft);
+    --bs-pagination-hover-color: var(--pf-green);
+    --bs-pagination-hover-border-color: var(--pf-border);
+    --bs-pagination-active-bg: var(--pf-green);
+    --bs-pagination-active-border-color: var(--pf-green);
+    --bs-pagination-active-color: #0f1115;
+    --bs-pagination-disabled-bg: var(--pf-surface);
+    --bs-pagination-disabled-border-color: var(--pf-border);
+    --bs-pagination-focus-box-shadow: 0 0 0 .2rem var(--pf-green-soft);
+}
 
 /* Card clicável (treinos) */
 .pf-card-clicavel { cursor: pointer; transition: border-color .15s, transform .15s; }
@@ -404,6 +426,23 @@ a { text-decoration: none; }
 }
 
 .pf-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.pf-avatar.sm { width: 30px; height: 30px; font-size: 1rem; }
+
+/* Usuário logado no header: foto + nome, com link para o perfil */
+.pf-usuario {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    max-width: 220px;
+    padding: .2rem .75rem .2rem .25rem;
+    border: 1px solid var(--pf-border);
+    border-radius: 999px;
+    color: var(--pf-text);
+    font-size: .875rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+.pf-usuario:hover, .pf-usuario.active { border-color: var(--pf-green); color: var(--pf-green); }
 
 .pf-chart-box { position: relative; height: 260px; }
 

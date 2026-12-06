@@ -21,13 +21,20 @@
 
         {% for plano in planos %}
             {% if plano.status == "Aprovado" or plano.status == "Ajustado" %}
+                {# RN006: o conteúdo só aparece depois de aprovado ou ajustado pelo especialista #}
                 <div class="pf-card pf-plan success mb-3">
                     <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
                         <h3 class="h6 fw-semibold mb-0">{{ plano.titulo }}</h3>
                         <span class="pf-badge success"><i class="bi bi-check-circle"></i> {{ plano.status }}</span>
                     </div>
                     <p class="text-secondary mb-2" style="white-space: pre-line;">{{ plano.descricao }}</p>
-                    <small class="text-secondary"><i class="bi bi-person-check me-1"></i> Revisado por {{ plano.especialista.nome|default:"especialista" }}</small>
+                    {% if plano.observacao %}
+                        <div class="d-flex gap-2 p-2 mb-2 rounded-3 border border-success-subtle small">
+                            <i class="bi bi-chat-left-text text-success"></i>
+                            <span><strong>Observação do especialista:</strong> {{ plano.observacao }}</span>
+                        </div>
+                    {% endif %}
+                    <small class="text-secondary"><i class="bi bi-person-check me-1"></i> Revisado por {{ plano.especialista.nome|default:"especialista" }}{% if plano.revisado_em %} em {{ plano.revisado_em|date:"d/m/Y" }}{% endif %}</small>
                 </div>
             {% elif plano.status == "Rejeitado" %}
                 <div class="pf-card pf-plan danger mb-3">
@@ -35,7 +42,13 @@
                         <h3 class="h6 fw-semibold mb-0">{{ plano.titulo }}</h3>
                         <span class="pf-badge danger"><i class="bi bi-x-circle"></i> Rejeitado</span>
                     </div>
-                    <p class="text-secondary mb-0">Este plano foi rejeitado pelo especialista e não será exibido.</p>
+                    <p class="text-secondary mb-2">Este plano foi rejeitado pelo especialista e não será exibido.</p>
+                    {% if plano.observacao %}
+                        <p class="small mb-2"><strong>Motivo:</strong> {{ plano.observacao }}</p>
+                    {% endif %}
+                    <button type="button" class="btn btn-sm btn-ghost" data-bs-toggle="modal" data-bs-target="#modal-cancelar-{{ plano.id }}">
+                        <i class="bi bi-trash me-1"></i> Remover da lista
+                    </button>
                 </div>
             {% else %}
                 <div class="pf-card pf-plan warning mb-3">
@@ -44,8 +57,41 @@
                         <span class="pf-badge warning"><i class="bi bi-clock"></i> Pendente</span>
                     </div>
                     <p class="text-secondary mb-2">Aguardando revisão de um especialista. O conteúdo será liberado após a aprovação.</p>
-                    <small class="text-secondary"><i class="bi bi-person me-1"></i> Revisor: {{ plano.especialista.nome|default:"a definir" }} · solicitado em {{ plano.created_at|date:"d/m/Y" }}</small>
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                        <small class="text-secondary"><i class="bi bi-person me-1"></i> Revisor: {{ plano.especialista.nome|default:"a definir" }} · solicitado em {{ plano.created_at|date:"d/m/Y" }}</small>
+                        <button type="button" class="btn btn-sm btn-ghost" data-bs-toggle="modal" data-bs-target="#modal-cancelar-{{ plano.id }}">
+                            <i class="bi bi-x-lg me-1"></i> Cancelar pedido
+                        </button>
+                    </div>
                 </div>
+            {% endif %}
+
+            {% if plano.status == "Pendente" or plano.status == "Rejeitado" %}
+            {# modal de confirmação: cancelar/remover só acontece pelo POST deste formulário #}
+            <div class="modal fade" id="modal-cancelar-{{ plano.id }}" tabindex="-1" aria-labelledby="modal-cancelar-{{ plano.id }}-titulo" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="h5 fw-bold mb-0" id="modal-cancelar-{{ plano.id }}-titulo">{% if plano.status == "Pendente" %}Cancelar pedido{% else %}Remover plano{% endif %}</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                        </div>
+                        <div class="modal-body">
+                            {% if plano.status == "Pendente" %}
+                                Deseja cancelar o pedido <strong>{{ plano.titulo }}</strong>? O especialista não vai mais revisá-lo.
+                            {% else %}
+                                Deseja remover o plano rejeitado <strong>{{ plano.titulo }}</strong> da sua lista?
+                            {% endif %}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Voltar</button>
+                            <form method="post" action="{% url 'planos:cancelar_plano' plano.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">{% if plano.status == "Pendente" %}Cancelar pedido{% else %}Remover{% endif %}</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
             {% endif %}
         {% empty %}
             <div class="pf-card pf-empty">
@@ -67,7 +113,7 @@
     </div>
 </div>
 
-<!-- UC09: solicitar plano alimentar -->
+<!-- UC09: solicitar plano alimentar (campos do SolicitarPlanoForm) -->
 <div class="modal fade" id="modal-solicitar" tabindex="-1" aria-labelledby="modal-solicitar-titulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <form method="post" action="{% url 'planos:solicitar_plano' %}" class="modal-content pf-validar" novalidate>
@@ -83,43 +129,44 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <div class="modal-body">
-                {% if especialistas %}
+                {% if tem_especialistas %}
                     <div class="mb-3">
-                        <label for="objetivo" class="form-label">Objetivo</label>
+                        <label for="id_objetivo" class="form-label">Objetivo</label>
                         <div class="form-text">Em que você quer focar com o plano alimentar.</div>
-                        <select id="objetivo" name="objetivo" class="form-select" required>
-                            <option value="" disabled selected>Selecione seu objetivo</option>
-                            {% for objetivo in objetivos %}
-                                <option value="{{ objetivo }}">{{ objetivo }}</option>
+                        <select id="id_objetivo" name="objetivo" class="form-select {% if form.objetivo.errors %}is-invalid{% endif %}" required>
+                            <option value="" {% if not form.objetivo.value %}selected{% endif %} disabled>Selecione seu objetivo</option>
+                            {% for valor, rotulo in form.fields.objetivo.choices %}
+                                <option value="{{ valor }}" {% if form.objetivo.value == valor %}selected{% endif %}>{{ rotulo }}</option>
                             {% endfor %}
                         </select>
-                        <div class="invalid-feedback">Selecione um objetivo.</div>
+                        <div class="invalid-feedback">{{ form.objetivo.errors.0|default:"Selecione um objetivo." }}</div>
                     </div>
                     <div class="mb-3">
-                        <label for="especialista" class="form-label">Especialista revisor</label>
+                        <label for="id_especialista" class="form-label">Especialista revisor</label>
                         <div class="form-text">Só especialistas verificados podem revisar planos alimentares.</div>
-                        <select id="especialista" name="especialista" class="form-select" required>
-                            <option value="" disabled selected>Selecione um especialista</option>
-                            {% for especialista in especialistas %}
-                                <option value="{{ especialista.id }}">{{ especialista.nome }} — {{ especialista.get_area_atuacao_display }}</option>
+                        <select id="id_especialista" name="especialista" class="form-select {% if form.especialista.errors %}is-invalid{% endif %}" required>
+                            <option value="" {% if not form.especialista.value %}selected{% endif %} disabled>Selecione um especialista</option>
+                            {# form.fields.especialista.queryset: só os especialistas verificados (RN007) #}
+                            {% for especialista in form.fields.especialista.queryset %}
+                                <option value="{{ especialista.id }}" {% if form.especialista.value|stringformat:"s" == especialista.id|stringformat:"s" %}selected{% endif %}>{{ especialista.nome }} — {{ especialista.get_area_atuacao_display }}</option>
                             {% endfor %}
                         </select>
-                        <div class="invalid-feedback">Selecione o especialista que vai revisar o plano.</div>
+                        <div class="invalid-feedback">{{ form.especialista.errors.0|default:"Selecione o especialista que vai revisar o plano." }}</div>
                     </div>
                     <div class="row">
                         <div class="col-sm-5 mb-3">
-                            <label for="refeicoes" class="form-label">Refeições por dia <span class="text-secondary fw-normal">(opcional)</span></label>
-                            <select id="refeicoes" name="refeicoes" class="form-select">
-                                <option value="">Sem preferência</option>
-                                <option value="3">3 refeições</option>
-                                <option value="4">4 refeições</option>
-                                <option value="5">5 refeições</option>
-                                <option value="6">6 refeições</option>
+                            <label for="id_refeicoes" class="form-label">Refeições por dia <span class="text-secondary fw-normal">(opcional)</span></label>
+                            <select id="id_refeicoes" name="refeicoes" class="form-select">
+                                {% for valor, rotulo in form.fields.refeicoes.choices %}
+                                    <option value="{{ valor }}" {% if form.refeicoes.value == valor %}selected{% endif %}>{{ rotulo }}</option>
+                                {% endfor %}
                             </select>
                         </div>
                         <div class="col-sm-7 mb-3">
-                            <label for="restricoes" class="form-label">Restrições ou alergias <span class="text-secondary fw-normal">(opcional)</span></label>
-                            <textarea id="restricoes" name="restricoes" class="form-control" rows="2" maxlength="300" placeholder="Ex: intolerância à lactose, vegetariano"></textarea>
+                            <label for="id_restricoes" class="form-label">Restrições ou alergias <span class="text-secondary fw-normal">(opcional)</span></label>
+                            <textarea id="id_restricoes" name="restricoes" class="form-control {% if form.restricoes.errors %}is-invalid{% endif %}"
+                                      rows="2" maxlength="300" placeholder="Ex: intolerância à lactose, vegetariano">{{ form.restricoes.value|default_if_none:'' }}</textarea>
+                            <div class="invalid-feedback">{{ form.restricoes.errors.0 }}</div>
                         </div>
                     </div>
                     <div class="d-flex gap-2 p-3 rounded-3 border border-warning-subtle text-warning-emphasis small">
@@ -135,9 +182,20 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-success" {% if not especialistas %}disabled{% endif %}><i class="bi bi-send me-1"></i> Enviar solicitação</button>
+                <button type="submit" class="btn btn-success" {% if not tem_especialistas %}disabled{% endif %}><i class="bi bi-send me-1"></i> Enviar solicitação</button>
             </div>
         </form>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+{% if abrir_modal %}
+<script>
+    // o pedido voltou com erro: abre o modal de novo para o aluno corrigir
+    document.addEventListener("DOMContentLoaded", function () {
+        new bootstrap.Modal(document.getElementById("modal-solicitar")).show();
+    });
+</script>
+{% endif %}
 {% endblock %}

@@ -1,6 +1,8 @@
 from django.contrib.auth.models import User
 from django.db import models
 
+from contas.models import Perfil
+
 
 class MetricaCorporal(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="metricas")
@@ -10,6 +12,9 @@ class MetricaCorporal(models.Model):
     percentual_gordura = models.DecimalField(max_digits=4, decimal_places=1, blank=True, null=True)
     gordura_visceral = models.IntegerField(blank=True, null=True)
     metabolismo_basal = models.IntegerField(blank=True, null=True)  # kcal
+    # RF007: nível de conhecimento corporal do aluno no dia da medição (mesmas opções do Perfil).
+    # blank=True só para as medições antigas, registradas antes deste campo existir.
+    nivel_conhecimento = models.CharField(max_length=20, choices=Perfil.NIVEL_CHOICES, blank=True)
 
     # Circunferências em cm (opcionais)
     # Membros superiores

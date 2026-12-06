@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
     previewFoto();
     alternarAjuste();
     abrirComTeclado();
+    alternarSenha();
 });
 
 // Cards clicáveis (ex.: treinos) também abrem com Enter ou espaço
@@ -99,8 +100,9 @@ function confirmarSenha() {
 // Item 6: regras da senha no cadastro marcadas enquanto o usuário digita
 function checarRegrasSenha() {
     var lista = document.getElementById("regras-senha");
-    var senha = document.getElementById("password");
-    var confirmacao = document.getElementById("password_confirm");
+    // ids gerados pelo UserCreationForm do Django: id_password1 e id_password2
+    var senha = document.getElementById("id_password1");
+    var confirmacao = document.getElementById("id_password2");
     if (!lista || !senha) { return; }
 
     var regras = {
@@ -183,6 +185,24 @@ function alternarAjuste() {
             campo.classList.toggle("d-none", !ajustar);
             texto.required = ajustar;
             campo.querySelector("label").classList.toggle("pf-obrigatorio", ajustar);
+        });
+    });
+}
+
+// "Olhinho": mostra ou esconde a senha digitada.
+// O botão diz qual campo controla pelo atributo data-olhinho="id_do_campo".
+function alternarSenha() {
+    document.querySelectorAll("[data-olhinho]").forEach(function (botao) {
+        var campo = document.getElementById(botao.dataset.olhinho);
+        if (!campo) { return; }
+
+        botao.addEventListener("click", function () {
+            var mostrar = campo.type === "password";   // se está escondida, vai mostrar
+            campo.type = mostrar ? "text" : "password";
+            botao.querySelector("i").className = mostrar ? "bi bi-eye-slash" : "bi bi-eye";
+            // aria-*: avisa os leitores de tela sobre o estado do botão
+            botao.setAttribute("aria-label", mostrar ? "Esconder senha" : "Mostrar senha");
+            botao.setAttribute("aria-pressed", mostrar ? "true" : "false");
         });
     });
 }
