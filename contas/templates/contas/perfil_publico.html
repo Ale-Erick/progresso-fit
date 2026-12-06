@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ perfil.nome_completo }} - ProgressoFit{% endblock %}
+
+{% block content %}
+{# RN008: só abre para perfil público ou para o especialista que revisa um plano deste aluno #}
+{# Mostra apenas os dados do perfil: nunca medições, treinos ou planos #}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        {% if revisor %}
+            <div class="d-flex gap-2 p-3 mb-4 rounded-3 border border-info-subtle text-info-emphasis small">
+                <i class="bi bi-info-circle"></i>
+                <span>Este perfil é privado. Você o vê porque revisa um plano alimentar deste aluno.</span>
+            </div>
+        {% endif %}
+
+        <div class="pf-card p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="pf-avatar">
+                    {% if perfil.foto %}
+                        <img src="{{ perfil.foto.url }}" alt="Foto de {{ perfil.nome_completo }}">
+                    {% else %}
+                        <i class="bi bi-person"></i>
+                    {% endif %}
+                </span>
+                <div>
+                    <h1 class="h3 fw-bold mb-0">{{ perfil.nome_completo }}</h1>
+                    <span class="pf-badge success mt-1">{{ perfil.tipo }}</span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                {% if perfil.tipo == 'Aluno' %}
+                <div class="col-sm-6">
+                    <div class="pf-stat">
+                        <div class="pf-stat-label">Nível de conhecimento corporal</div>
+                        <div class="mt-2"><span class="pf-badge success">{{ perfil.nivel_conhecimento }}</span></div>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="col-sm-6">
+                    <div class="pf-stat">
+                        <div class="pf-stat-label">Membro desde</div>
+                        <div class="mt-2 fw-semibold">{{ perfil.user.date_joined|date:"d/m/Y" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-secondary mb-1">Descrição</p>
+            {% if perfil.descricao %}
+                <p class="mb-0">{{ perfil.descricao }}</p>
+            {% else %}
+                <p class="text-secondary fst-italic mb-0">Sem descrição.</p>
+            {% endif %}
+        </div>
+
+        <div class="mt-3">
+            {% if revisor %}
+                <a href="{% url 'planos:validacoes' %}" class="text-secondary small"><i class="bi bi-arrow-left me-1"></i> Voltar para o painel</a>
+            {% else %}
+                <a href="{% url 'contas:home' %}" class="text-secondary small"><i class="bi bi-arrow-left me-1"></i> Voltar para o início</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -5,7 +5,8 @@ from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.db import transaction
-from django.shortcuts import render, redirect
+from django.http import Http404
+from django.shortcuts import get_object_or_404, render, redirect
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.encoding import force_bytes
@@ -16,7 +17,7 @@ from planos.models import PlanoAlimentar
 
 from . import forms
 from .models import Perfil
-from .permissoes import eh_especialista, especialista_required
+from .permissoes import eh_especialista, eh_especialista_verificado, especialista_required
 
 
 @login_required
@@ -153,6 +154,28 @@ def perfil_editar_view(request):
 
     contexto = {"usuario_form": usuario_form, "perfil_form": perfil_form, "perfil": perfil}
     return render(request, "contas/perfil_editar.html", contexto)
+
+
+@login_required
+def perfil_publico_view(request, user_id):
+    # RN008: os dados de outra pessoa só aparecem se o perfil for público
+    # ou para o especialista verificado que revisa um plano daquele aluno
+    if user_id == request.user.id:
+        return redirect("contas:perfil")  # o próprio perfil tem a sua tela
+
+    perfil = get_object_or_404(Perfil, user_id=user_id)
+    revisor = False
+    if not perfil.publico:
+        revisor = (
+            eh_especialista_verificado(request.user)
+            and PlanoAlimentar.objects.filter(user_id=user_id, especialista=request.user.especialista).exists()
+        )
+        if not revisor:
+            # perfil privado: responde 404, o padrão do projeto para dados de outra pessoa
+            raise Http404("Perfil não encontrado.")
+
+    # a tela mostra só os dados do perfil (nunca medições, treinos ou planos)
+    return render(request, "contas/perfil_publico.html", {"perfil": perfil, "revisor": revisor})
 
 
 @login_required

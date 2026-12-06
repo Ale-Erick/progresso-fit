@@ -14,5 +14,6 @@ urlpatterns = [
     path("perfil/", views.perfil_view, name="perfil"),
     path("perfil/editar/", views.perfil_editar_view, name="perfil_editar"),
     path("perfil/excluir/", views.excluir_conta_view, name="excluir_conta"),
+    path("usuarios/<int:user_id>/", views.perfil_publico_view, name="perfil_publico"),
     path("especialista/verificacao/", views.verificacao_view, name="verificacao"),
 ]
