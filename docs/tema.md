@@ -23,12 +23,13 @@ O tipo de conta (Aluno ou Especialista) é escolhido no cadastro, e cada perfil 
 ---
 
 ## 4. Mapeamento das Telas Principais
-1. **Entrar, Criar conta e Recuperar senha (`registration/login.html`, `cadastro.html`, `confirmar_email.html`, `registration/password_reset_*.html`):** telas de acesso, com cabeçalho simples. Sem login, qualquer endereço leva para a tela de Entrar.
+1. **Entrar, Criar conta e Recuperar senha (`registration/login.html`, `cadastro.html`, `confirmar_email.html`, `registration/password_reset_*.html`):** telas de acesso, com cabeçalho simples e o botão "olhinho" nos campos de senha. Sem login, qualquer endereço leva para a tela de Entrar.
 2. **Início (`home.html` / `home_especialista.html`):** o aluno vê os atalhos para medições, treinos e nutrição; o especialista vê a situação da verificação e quantos planos estão esperando revisão.
-3. **Perfil e Edição (`perfil.html` / `perfil_editar.html`):** dados reais do usuário, foto de perfil, nível de conhecimento corporal (aluno) e exclusão da conta.
-4. **Registrar Medição (`registrar.html`):** formulário que já vem preenchido com a última medição.
+3. **Perfil e Edição (`perfil.html` / `perfil_editar.html` / `registration/password_change_*.html`):** dados reais do usuário, foto de perfil, nível de conhecimento corporal (aluno), alterar senha e exclusão da conta.
+   **Perfil de outro usuário (`perfil_publico.html`):** só leitura; abre para perfis públicos ou para o especialista que revisa um plano do aluno.
+4. **Registrar Medição (`registrar.html`):** formulário que já vem preenchido com a última medição e com o nível de conhecimento atual, que fica registrado na medição.
 5. **Evolução Corporal (`lista.html` / `detalhe.html`):** indicadores, gráfico, histórico paginado e detalhe da medição, com opção de excluir.
-6. **Treinos (`treinos.html` / `treino_form.html`):** fichas de treino do aluno, com criar, editar e excluir.
+6. **Treinos (`treinos.html` / `treino_form.html`):** fichas de treino do aluno, com criar, editar e excluir, e o botão "Gerar treino sugerido" (ficha escolhida pelo nível e pelas métricas).
 7. **Nutrição (`nutricao.html`):** pedido de plano alimentar e lista dos planos, com a observação do especialista nos aprovados.
 8. **Verificação (`verificacao.html`):** envio do registro profissional e do documento, com a situação do pedido.
 9. **Painel de validações e Revisão (`validacoes.html` / `revisar.html`):** só para especialista verificado; planos filtrados por status e decisão de aprovar, ajustar ou rejeitar.
