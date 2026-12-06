@@ -7,7 +7,11 @@
         <h1 class="mb-0">{{ plano.titulo }}</h1>
         <span class="pf-badge {% if plano.status == 'Pendente' %}warning{% elif plano.status == 'Rejeitado' %}danger{% else %}success{% endif %}">{{ plano.status }}</span>
     </div>
-    <p class="mt-1">Aluno: {{ plano.user.perfil.nome_completo|default:plano.user.email }} · enviado em {{ plano.created_at|date:"d/m/Y" }}</p>
+    <p class="mt-1">
+        Aluno: {{ plano.user.perfil.nome_completo|default:plano.user.email }} · enviado em {{ plano.created_at|date:"d/m/Y" }}
+        {# RN008: o especialista que revisa o plano pode ver o perfil do aluno #}
+        · <a href="{% url 'contas:perfil_publico' plano.user.id %}">Ver perfil do aluno</a>
+    </p>
 </div>
 
 <div class="row g-4">
